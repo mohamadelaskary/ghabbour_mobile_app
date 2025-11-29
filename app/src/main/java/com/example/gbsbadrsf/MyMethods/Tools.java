@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.CountDownTimer;
+import android.os.Handler;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -23,7 +24,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.gbsbadrsf.CustomDialog;
 import com.example.gbsbadrsf.MainActivity;
 import com.example.gbsbadrsf.Manfacturing.machinesignoff.MachineStop.Basket;
-import com.example.gbsbadrsf.Manfacturing.machinesignoff.MachineStop.BasketType;
 import com.example.gbsbadrsf.Model.DefectsPerQty;
 import com.example.gbsbadrsf.Model.ManufacturingDefect;
 import com.example.gbsbadrsf.Quality.Data.Defect;
@@ -43,7 +43,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 
-public class MyMethods {
+public class Tools {
     public static boolean containsOnlyDigits(String s) {
         return s.matches("\\d+");
     }
@@ -73,23 +73,31 @@ public class MyMethods {
         NavController navController = NavHostFragment.findNavController(fragment);
         navController.popBackStack();
     }
-    public static void  clearInputLayoutError(TextInputLayout inputLayout){
-        inputLayout.getEditText().addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                inputLayout.setError(null);
-            }
+    public static void  clearInputLayoutError(TextInputLayout... inputLayouts){
+        for (TextInputLayout inputLayout:inputLayouts) {
+            inputLayout.getEditText().addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    inputLayout.setError(null);
+                }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                inputLayout.setError(null);
-            }
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    inputLayout.setError(null);
+                }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-                inputLayout.setError(null);
-            }
-        });
+                @Override
+                public void afterTextChanged(Editable s) {
+                    inputLayout.setError(null);
+                }
+            });
+        }
+    }
+
+    public static void delayAndBack (Fragment fragment){
+        new Handler().postDelayed(() -> {
+            back(fragment);
+        }, 1000);
     }
     public static void hideKeyboard(Activity activity) {
         if (activity!=null) {
@@ -251,7 +259,7 @@ public class MyMethods {
             List<DefectsPerQty> defects = new ArrayList<>();
 //            List<Integer> defectId = new ArrayList<>();
         int id = -1,mainDefectsId = manufacturingDefects.get(0).getManufacturingDefectsId() ;
-            MyMethods.sortManufacturing(manufacturingDefects);
+            Tools.sortManufacturing(manufacturingDefects);
             for (ManufacturingDefect manufacturingDefect:manufacturingDefects){
                 if (manufacturingDefect.getDefectGroupId()!=id){
 //                    if (defectId.contains(id)) {
